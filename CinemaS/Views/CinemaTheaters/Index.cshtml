@@ -1,0 +1,264 @@
+﻿@model List<CinemaS.Models.ViewModels.CinemaTheaterVM>
+
+@{
+    ViewData["Title"] = "Quản lý Phòng Chiếu";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<link rel="stylesheet" href="~/css/management.css" />
+
+<div class="container-fluid mt-4">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="mb-0"><i class="fas fa-door-open"></i> Quản lý Phòng Chiếu</h1>
+        <div class="d-flex gap-2">
+            <a asp-action="Create" class="btn btn-primary btn-sweep px-3" style="border-radius:999px; padding:9px 20px; font-size:14px; font-weight:700; white-space:nowrap;">
+                <i class="fa-solid fa-plus me-1"></i> Tạo phòng mới
+            </a>
+            <a asp-controller="Admin" asp-action="Index" class="btn btn-outline-light-rounded btn-sweep px-3" style="border-radius:999px; padding:9px 20px; font-size:14px; font-weight:700; white-space:nowrap;">
+                <i class="fa-solid fa-arrow-left"></i> Quay lại
+            </a>
+        </div>
+    </div>
+
+    <!-- Thông báo -->
+    @if (TempData["Message"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle"></i> @TempData["Message"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- Search -->
+    <div class="admin-toolbar">
+        <form method="get"
+              class="admin-search-shell d-flex gap-2 align-items-center"
+              id="adminFilterForm">
+
+            <div class="input-group admin-search-compact">
+                <input type="text"
+                       name="searchString"
+                       class="form-control admin-search-input"
+                       placeholder="Tìm theo tên, địa chỉ hoặc mã rạp..."
+                       value="@ViewData["CurrentFilter"]" />
+                <button class="admin-search-btn" type="submit">
+                    <i class="fas fa-search"></i>
+                </button>
+            </div>
+
+        </form>
+    </div>
+
+    <!-- Nếu chưa có dữ liệu -->
+    @if (Model == null || !Model.Any())
+    {
+        <div class="alert alert-warning alert-dismissible fade show" role="alert">
+            <i class="fas fa-info-circle"></i> Không có phòng chiếu nào. Hãy tạo phòng mới!
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    else
+    {
+        <!-- Bảng danh sách - sử dụng admin-table-wrap và admin-table -->
+        <div class="admin-table-wrap">
+            <table class="table admin-table align-middle">
+                <thead>
+                    <tr>
+                        <th><i class="fa-solid fa-tag"></i>Mã phòng</th>
+                        <th><i class="fa-solid fa-door-open"></i>Tên phòng</th>
+                        <th><i class="fa-solid fa-layer-group"></i>Loại phòng</th>
+                        <th><i class="fa-solid fa-building"></i>Rạp</th>
+                        <th><i class="fa-solid fa-chair"></i>Số ghế</th>
+                        <th><i class="fa-solid fa-table-cells"></i>Bố cục</th>
+                        <th><i class="fa-solid fa-toggle-on"></i>Trạng thái</th>
+                        <th style="text-align:right;"><i class="fa-solid fa-ellipsis-vertical"></i>Hành động</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td><strong>@item.CinemaTheaterId</strong></td>
+                            <td>@item.Name</td>
+                            <td><span class="badge-role">@item.CinemaTypeName</span></td>
+                            <td class="admin-text-muted">@item.MovieTheaterName</td>
+                            <td>
+                                <span class="badge-email-ok">
+                                    @item.TotalSeats ghế
+                                </span>
+                            </td>
+                            <td class="admin-text-muted">
+                                @item.NumOfRows × @item.NumOfColumns
+                            </td>
+                            <td>
+                                @if (item.Status == 1)
+                                {
+                                    <span class="badge-email-ok">
+                                        <i class="fas fa-check"></i> Hoạt động
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge-email-no">
+                                        <i class="fas fa-times"></i> Ngưng hoạt động
+                                    </span>
+                                }
+                            </td>
+                            <td class="text-end">
+                                <a asp-controller="Seats" 
+                                   asp-action="Index" 
+                                   asp-route-cinemaTheaterId="@item.CinemaTheaterId"
+                                   class="admin-icon-btn" 
+                                   title="Điều chỉnh bố cục ghế">
+                                    <i class="fas fa-chair"></i>
+                                </a>
+                                <a asp-action="Edit" 
+                                   asp-route-id="@item.CinemaTheaterId"
+                                   class="admin-icon-btn" 
+                                   title="Chỉnh sửa thông tin">
+                                    <i class="fas fa-pen"></i>
+                                </a>
+                                <button class="admin-icon-btn admin-icon-btn-danger" 
+                                        title="Xóa phòng"
+                                        onclick="showDeletePopup('@item.CinemaTheaterId')">
+                                    <i class="fas fa-trash-can"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+<!-- Modal Xác nhận xóa -->
+<div class="modal-backdrop" id="modalBackdrop"></div>
+<div id="deleteModal">
+    <div class="modal-header" style="color: black;">Xác nhận xóa</div>
+    <div class="modal-body" id="deleteMessage" style="color: black;">Bạn có chắc chắn muốn xóa mục này không?</div>
+    <div class="modal-footer" id="deleteButtons">
+        <button type="button" class="btn btn-secondary" onclick="closeModal()">Hủy</button>
+        <button type="button" class="btn btn-danger" onclick="confirmDelete()">Xóa</button>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Tự động ẩn thông báo sau 5s
+        setTimeout(function () {
+            document.querySelectorAll('.alert').forEach(alert => {
+                alert.style.transition = 'opacity 0.5s ease';
+                alert.style.opacity = '0';
+                setTimeout(() => alert.remove(), 500);
+            });
+        }, 5000);
+
+        let deleteId = null;
+        function showDeletePopup(id) {
+            deleteId = id;
+            fetch(`/CinemaTheaters/CheckInUse?id=${id}`)
+                .then(res => {
+                    if (!res.ok) {
+                        throw new Error('Không thể kiểm tra trạng thái sử dụng.');
+                    }
+                    return res.json();
+                })
+                .then(data => {
+                    const modal = document.getElementById("deleteModal");
+                    const backdrop = document.getElementById("modalBackdrop");
+                    const deleteMessage = document.getElementById("deleteMessage");
+                    const deleteButtons = document.getElementById("deleteButtons");
+
+                    if (data.inUse) {
+                        deleteMessage.innerText = "Phòng này đang được sử dụng trong suất chiếu. Không thể xóa!";
+                        deleteButtons.innerHTML = '<button type="button" class="btn btn-secondary" onclick="closeModal()">Đóng</button>';
+                    } else {
+                        deleteMessage.innerText = "Bạn có chắc chắn muốn xóa phòng chiếu này không?";
+                        deleteButtons.innerHTML = `
+                            <button type="button" class="btn btn-secondary" onclick="closeModal()">Hủy</button>
+                            <button type="button" class="btn btn-danger" onclick="confirmDelete()">Xóa</button>`;
+                    }
+
+                    modal.style.display = "block";
+                    backdrop.style.display = "block";
+                })
+                .catch(error => {
+                    alert(error.message);
+                });
+        }
+
+        function confirmDelete() {
+            fetch(`/CinemaTheaters/DeleteAjax/${deleteId}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value || ''
+                }
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    location.reload();
+                } else {
+                    alert('Lỗi: ' + data.message);
+                    closeModal();
+                }
+            })
+            .catch(error => {
+                alert('Lỗi: ' + error.message);
+                closeModal();
+            });
+        }
+
+        function closeModal() {
+            const modal = document.getElementById("deleteModal");
+            const backdrop = document.getElementById("modalBackdrop");
+            modal.style.display = "none";
+            backdrop.style.display = "none";
+        }
+    </script>
+
+    <style>
+        #deleteModal {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: #fff;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+            z-index: 1051;
+            min-width: 400px;
+        }
+        #deleteModal .modal-header {
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: black;
+        }
+        #deleteModal .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        #deleteModal .modal-body {
+            margin-bottom: 15px;
+            color: black;
+        }
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1050;
+        }
+    </style>
+}

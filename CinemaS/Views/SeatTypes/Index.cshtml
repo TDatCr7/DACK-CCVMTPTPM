@@ -1,0 +1,118 @@
+﻿@model IEnumerable<CinemaS.Models.SeatTypes>
+
+@{
+    ViewData["Title"] = "Quản lý Loại Ghế";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<link rel="stylesheet" href="~/css/management.css" />
+
+<div class="container-fluid mt-4">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="mb-0"><i class="fa-solid fa-couch"></i> Quản lý Loại Ghế</h1>
+        <div class="d-flex gap-2">
+            <a asp-action="Create" class="btn btn-primary btn-sweep px-3" style="border-radius:999px; padding:9px 20px; font-size:14px; font-weight:700; white-space:nowrap;">
+                <i class="fa-solid fa-plus me-1"></i> Tạo loại ghế
+            </a>
+            <a asp-controller="Admin" asp-action="Index" class="btn btn-outline-light-rounded btn-sweep px-3" style="border-radius:999px; padding:9px 20px; font-size:14px; font-weight:700; white-space:nowrap;">
+                <i class="fa-solid fa-arrow-left"></i> Quay lại
+            </a>
+        </div>
+    </div>
+
+    <!-- Ô tìm kiếm -->
+    <div class="admin-toolbar">
+        <form method="get"
+              class="admin-search-shell d-flex gap-2 align-items-center"
+              id="adminFilterForm">
+
+            <div class="input-group admin-search-compact">
+                <input type="text"
+                       name="searchString"
+                       class="form-control admin-search-input"
+                       placeholder="Tìm theo tên hoặc giá..."
+                       value="@Context.Request.Query["searchString"]" />
+                <button class="admin-search-btn" type="submit">
+                    <i class="fas fa-search"></i>
+                </button>
+            </div>
+
+        </form>
+    </div>
+
+    <!-- Nếu chưa có dữ liệu -->
+    @if (Model == null || !Model.Any())
+    {
+        <div class="alert alert-warning alert-dismissible fade show" role="alert">
+            <i class="fa-solid fa-info-circle"></i> Chưa có loại ghế nào. Hãy thêm mới!
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    else
+    {
+        <!-- Bảng danh sách - sử dụng admin-table-wrap và admin-table -->
+        <div class="admin-table-wrap">
+            <table class="table admin-table align-middle">
+                <thead>
+                    <tr>
+                        <th><i class="fa-solid fa-tag"></i>Mã ghế</th>
+                        <th><i class="fa-solid fa-couch"></i>Tên loại ghế</th>
+                        <th><i class="fa-solid fa-money-bill"></i>Giá</th>
+                        <th style="text-align:right;"><i class="fa-solid fa-ellipsis-vertical"></i>Hành động</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td><strong>@item.SeatTypeId</strong></td>
+                            <td>
+                                @if (item.Name == "NORMAL")
+                                {
+                                    <span class="badge-role">Ghế thường</span>
+                                }
+                                else if (item.Name == "VIP")
+                                {
+                                    <span class="badge-email-ok">Ghế VIP</span>
+                                }
+                                else if (item.Name == "COUPLE")
+                                {
+                                    <span class="badge-email-no">Ghế đôi</span>
+                                }
+                                else
+                                {
+                                    @item.Name
+                                }
+                            </td>
+                            <td>@string.Format("{0:N0} đ", item.Price)</td>
+                            <td class="text-end">
+                                <a asp-action="Edit" asp-route-id="@item.SeatTypeId" 
+                                   class="admin-icon-btn" title="Chỉnh sửa">
+                                    <i class="fa-solid fa-pen"></i>
+                                </a>
+                                <a asp-action="Delete" asp-route-id="@item.SeatTypeId" 
+                                   class="admin-icon-btn admin-icon-btn-danger" title="Xóa">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        // Tự động ẩn alert sau 5 giây
+        setTimeout(() => {
+            document.querySelectorAll('.alert').forEach(alert => {
+                alert.style.transition = 'opacity 0.5s ease';
+                alert.style.opacity = '0';
+                setTimeout(() => alert.remove(), 500);
+            });
+        }, 5000);
+    </script>
+}

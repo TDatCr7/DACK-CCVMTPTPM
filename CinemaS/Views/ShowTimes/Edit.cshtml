@@ -1,0 +1,374 @@
+﻿@using CinemaS.Models
+@model CinemaS.Models.ShowTimes
+
+@{
+    ViewData["Title"] = "Chỉnh sửa suất chiếu";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    var seatTypes = ViewBag.SeatTypes as IEnumerable<SeatTypes>;
+}
+
+<style>
+    /* Hide default validation messages and server-side validation */
+    [asp-validation-for],
+    [asp-validation-summary] {
+        display: none !important;
+    }
+</style>
+
+<div class="admin-shell admin-form-wrap">
+    <div class="admin-panel">
+
+        <div class="admin-toolbar" style="margin-bottom:10px;">
+            <div style="display:flex;align-items:center;gap:10px;">
+                <h1 style="margin:0;font-weight:900;">
+                    <i class="fa-solid fa-film"></i>
+                    @ViewData["Title"]
+                </h1>
+            </div>
+
+            <div class="d-flex gap-2">
+                <a asp-action="Index"
+                   class="btn btn-outline-light-rounded btn-sweep px-3"
+                   style="border-radius:999px; padding:9px 20px; font-size:14px; font-weight:800; white-space:nowrap;">
+                    <i class="fa-solid fa-arrow-left"></i> Quay lại
+                </a>
+
+                <button type="submit"
+                        form="showTimeEditForm"
+                        class="btn btn-primary btn-sweep px-3"
+                        id="saveBtn"
+                        style="border-radius:999px; padding:9px 20px; font-size:14px; font-weight:900; white-space:nowrap;">
+                    <i class="fa-solid fa-floppy-disk me-1"></i> Lưu thay đổi
+                </button>
+            </div>
+        </div>
+
+        <div style="height:1px;background:rgba(148,163,255,.18);margin:8px 0 14px;"></div>
+
+        <div class="admin-form-card" style="background:transparent;border:none;box-shadow:none;padding:0;">
+            <div class="mb-2" style="font-weight:900;color:#c7d2fe;letter-spacing:.3px;">
+                Thông tin suất chiếu
+            </div>
+
+            <!-- Custom validation message container -->
+            <div id="customValidationMessage" class="alert alert-danger" style="display:none; margin-bottom:16px;">
+                <i class="fa-solid fa-circle-exclamation"></i>
+                <span id="validationMessageText"></span>
+            </div>
+
+            <form asp-action="Edit" method="post" id="showTimeEditForm" novalidate>
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="ShowTimeId" />
+                <input type="hidden" asp-for="TotalCinema" />
+                <input type="hidden" asp-for="CreatedAt" />
+                <input type="hidden" asp-for="UpdatedAt" />
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label asp-for="MoviesId" class="form-label">Phim</label>
+                        <select asp-for="MoviesId" class="form-select" asp-items="@ViewBag.Movies" id="movieSelect">
+                            <option value="">-- Chọn phim --</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="CinemaTheaterId" class="form-label">Phòng chiếu</label>
+                        <select asp-for="CinemaTheaterId" class="form-select" asp-items="@ViewBag.CinemaTheaters" id="cinemaSelect">
+                            <option value="">-- Chọn phòng chiếu --</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label asp-for="ShowDate" class="form-label">Ngày chiếu</label>
+                        <input asp-for="ShowDate" type="date" class="form-control" id="showDate" value="@Model.ShowDate?.ToString("yyyy-MM-dd")" />
+                    </div>
+
+                    <div class="col-md-4">
+                        <label asp-for="StartTime" class="form-label">Giờ bắt đầu</label>
+                        <input asp-for="StartTime" type="time" class="form-control" id="startTime" value="@Model.StartTime?.ToString("HH:mm")" />
+                    </div>
+
+                    <div class="col-md-4">
+                        <label asp-for="EndTime" class="form-label">Giờ kết thúc</label>
+                        <input asp-for="EndTime" type="time" class="form-control" id="endTime" value="@Model.EndTime?.ToString("HH:mm")" />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="PriceAdjustmentPercent" class="form-label">Điều chỉnh giá suất chiếu (%)</label>
+                        <div class="input-group">
+                            <input asp-for="PriceAdjustmentPercent"
+                                   type="text"
+                                   class="form-control"
+                                   id="priceAdjustmentPercent"
+                                   inputmode="numeric" />
+                            <span class="input-group-text">%</span>
+                        </div>
+                        <small class="text-white-50">
+                            <i class="fas fa-circle-info"></i>
+                            VD: 10 = tăng 10% ; -20 = giảm 20%
+                        </small>
+                        <small class="text-danger" id="priceAdjustmentError" style="display:none;"></small>
+                    </div>
+                </div>
+
+                <div style="height:1px;background:rgba(148,163,255,.14);margin:18px 0 14px;"></div>
+
+                <div class="admin-form-card" style="background: rgba(15,23,42,.96); border: 1px solid rgba(148,163,255,.35); border-radius: 12px; padding: 16px; margin-bottom: 16px;">
+                    <div class="d-flex justify-content-between align-items-center" style="margin-bottom: 12px;">
+                        <div style="font-weight:900;color:#c7d2fe;letter-spacing:.3px;">Giá ghế</div>
+                        <a asp-action="Index" asp-controller="SeatTypes" class="btn btn-sm btn-outline-light-rounded">
+                            <i class="fa-solid fa-couch"></i> Quản lý loại ghế
+                        </a>
+                    </div>
+
+                    <div class="field-group">
+                        <div class="row">
+                            @if (seatTypes != null)
+                            {
+                                foreach (var seatType in seatTypes)
+                                {
+                                    var priceInt = (int)(seatType.Price ?? 0);
+
+                                    <div class="col-md-4 mb-3">
+                                        <label class="form-label">
+                                            @seatType.Name
+                                            @if (seatType.Name == "NORMAL")
+                                            {
+                                                <span class="badge bg-secondary">Ghế thường</span>
+                                            }
+                                            else if (seatType.Name == "VIP")
+                                            {
+                                                <span class="badge bg-warning text-dark">Ghế VIP</span>
+                                            }
+                                            else if (seatType.Name == "COUPLE")
+                                            {
+                                                <span class="badge bg-danger">Ghế đôi</span>
+                                            }
+                                        </label>
+                                        <div class="p-3 border rounded" style="background: rgba(15,23,42,.96); border-color: rgba(148,163,255,.35); color: #e5e7f5; box-shadow: 0 0 0 1px rgba(148,163,255,.5);">
+                                            <div class="mb-2" readonly>
+                                                <strong id="price-display-@seatType.SeatTypeId">@priceInt.ToString("N0")</strong> đ
+                                            </div>
+                                        </div>
+                                        <input type="hidden"
+                                               name="seatTypePrices[@seatType.SeatTypeId]"
+                                               class="form-control seat-base-price"
+                                               data-seat-id="@seatType.SeatTypeId"
+                                               data-price="@priceInt"
+                                               value="@priceInt" />
+                                        <small style="display:block; margin-top: 5px; color: #9ca3af;">
+                                            Giá gốc: <strong>@priceInt.ToString("N0") đ</strong>
+                                        </small>
+                                    </div>
+                                }
+                            }
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+    </div>
+</div>
+
+@section Scripts {
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+    <script>
+        const form = document.getElementById('showTimeEditForm');
+        const saveBtn = document.getElementById('saveBtn');
+        const movieSelect = document.getElementById('movieSelect');
+        const cinemaSelect = document.getElementById('cinemaSelect');
+        const showDate = document.getElementById('showDate');
+        const startTime = document.getElementById('startTime');
+        const endTime = document.getElementById('endTime');
+        const priceAdjustmentInput = document.getElementById('priceAdjustmentPercent');
+        const priceAdjustmentError = document.getElementById('priceAdjustmentError');
+        const seatPriceElements = document.querySelectorAll('.seat-base-price');
+        let validationTimeoutId = null;
+
+        // Price adjustment input validation and display
+        // Restrict input to only -, +, and numbers (0-9)
+        priceAdjustmentInput.addEventListener('input', function(e) {
+            let value = this.value;
+            
+            // Remove all characters that are not -, +, or digits
+            value = value.replace(/[^\d+\-]/g, '');
+            
+            // Handle multiple signs or signs not at the beginning
+            if (value.length > 0) {
+                const firstChar = value[0];
+                const hasSign = firstChar === '+' || firstChar === '-';
+                
+                if (hasSign) {
+                    // Keep only the first sign and remove others
+                    value = firstChar + value.slice(1).replace(/[+\-]/g, '');
+                } else {
+                    // Remove any signs that appear later
+                    value = value.replace(/[+\-]/g, '');
+                }
+            }
+            
+            this.value = value;
+            updateAdjustedPrices();
+            validateAdjustmentPercent();
+        });
+
+        // Validate the adjustment percentage is between -100 and 100
+        function validateAdjustmentPercent() {
+            let value = priceAdjustmentInput.value.trim();
+            
+            // Check if input is only a sign (-, +) with no digits
+            if (value === '-' || value === '+' || value === '.') {
+                priceAdjustmentError.textContent = 'Giá trị không hợp lệ';
+                priceAdjustmentError.style.display = 'block';
+                priceAdjustmentInput.classList.add('is-invalid');
+                return false;
+            }
+            
+            let numValue = parseFloat(value) || 0;
+            
+            if (value !== '' && (numValue < -100 || numValue > 100)) {
+                priceAdjustmentError.textContent = 'Giá trị phải từ -100 đến 100';
+                priceAdjustmentError.style.display = 'block';
+                priceAdjustmentInput.classList.add('is-invalid');
+                return false;
+            } else {
+                priceAdjustmentError.style.display = 'none';
+                priceAdjustmentInput.classList.remove('is-invalid');
+                return true;
+            }
+        }
+
+        function stripFractional(value) {
+            if (!value) return '';
+            // Allow + or - at start
+            const match = value.match(/^([+-]?)(\d+)/);
+            return match ? (match[1] || '') + match[2] : '';
+        }
+
+        // On load, ensure displayed value has no decimals
+        document.addEventListener('DOMContentLoaded', () => {
+            if (priceAdjustmentInput) {
+                priceAdjustmentInput.value = stripFractional(priceAdjustmentInput.value) || '0';
+                updateAdjustedPrices();
+            }
+        });
+
+        // Update adjusted prices for all seat types
+        function updateAdjustedPrices() {
+            let percent = parseFloat(priceAdjustmentInput.value) || 0;
+            
+            // Clamp the value to -100 to 100
+            if (percent < -100) percent = -100;
+            if (percent > 100) percent = 100;
+            
+            seatPriceElements.forEach(element => {
+                const basePrice = parseFloat(element.getAttribute('data-price'));
+                const seatId = element.getAttribute('data-seat-id');
+                const adjustedPrice = Math.round(basePrice * (1 + percent / 100));
+                
+                const priceDisplay = document.getElementById(`price-display-${seatId}`);
+                if (priceDisplay) {
+                    priceDisplay.textContent = adjustedPrice.toLocaleString('vi-VN');
+                }
+            });
+        }
+
+        // Initialize on page load
+        priceAdjustmentInput.addEventListener('blur', validateAdjustmentPercent);
+        priceAdjustmentInput.addEventListener('change', validateAdjustmentPercent);
+        
+        // Initialize adjusted prices on page load
+        updateAdjustedPrices();
+
+        // Form validation on submit
+        function validateFormOnSubmit() {
+            const movieId = movieSelect.value;
+            const cinemaId = cinemaSelect.value;
+            const date = showDate.value;
+            const start = startTime.value;
+            const end = endTime.value;
+
+            let errors = [];
+
+            if (!movieId) {
+                errors.push('Vui lòng chọn phim');
+            }
+            if (!cinemaId) {
+                errors.push('Vui lòng chọn phòng chiếu');
+            }
+            if (!date) {
+                errors.push('Vui lòng chọn ngày chiếu');
+            }
+            if (!start) {
+                errors.push('Vui lòng chọn giờ bắt đầu');
+            }
+            if (!end) {
+                errors.push('Vui lòng chọn giờ kết thúc');
+            }
+
+            if (errors.length > 0) {
+                showValidationMessage(errors.join(' | '));
+                return false;
+            }
+
+            return true;
+        }
+
+        function showValidationMessage(message) {
+            const messageDiv = document.getElementById('customValidationMessage');
+            const messageText = document.getElementById('validationMessageText');
+            
+            messageText.textContent = message;
+            messageDiv.style.display = 'block';
+
+            // Clear previous timeout if exists
+            if (validationTimeoutId) {
+                clearTimeout(validationTimeoutId);
+            }
+
+            // Hide message after 3 seconds
+            validationTimeoutId = setTimeout(() => {
+                messageDiv.style.display = 'none';
+                validationTimeoutId = null;
+            }, 3000);
+        }
+
+        // Handle form submit
+        form.addEventListener('submit', (e) => {
+            if (!validateFormOnSubmit()) {
+                e.preventDefault();
+                return false;
+            }
+        });
+
+        // Cinema theater select change - fetch total seats
+        document.addEventListener('DOMContentLoaded', function () {
+            const totalCinemaInput = document.querySelector('[asp-for="TotalCinema"]');
+
+            cinemaSelect.addEventListener('change', async function () {
+                const selectedTheaterId = this.value;
+                if (!selectedTheaterId) {
+                    totalCinemaInput.value = '';
+                    return;
+                }
+
+                try {
+                    const response = await fetch(`/CinemaTheaters/GetTotalSeats?cinemaTheaterId=${selectedTheaterId}`);
+                    const data = await response.json();
+
+                    if (data.success) {
+                        totalCinemaInput.value = data.totalSeats;
+                    } else {
+                        totalCinemaInput.value = '';
+                        console.error('Error fetching total seats:', data.message);
+                    }
+                } catch (error) {
+                    totalCinemaInput.value = '';
+                    console.error('Error fetching total seats:', error);
+                }
+            });
+        });
+    </script>
+}

@@ -1,0 +1,627 @@
+﻿@model IEnumerable<CinemaS.Models.Promotion>
+
+@{
+    ViewData["Title"] = "Quản lý Khuyến Mãi";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var stt = 0;
+}
+
+<style>
+    :root {
+        --card-bg: #020617;
+        --card-border: rgba(148, 163, 255, 0.5);
+        --text-main: #e5e7eb;
+        --text-sub: #9ca3af;
+    }
+
+    .page-promo-index {
+        padding: 34px 0 60px;
+    }
+
+    .promo-index-card {
+        background: radial-gradient(circle at 0 0, rgba(59,130,246,.25), transparent 55%), radial-gradient(circle at 100% 0, rgba(124,58,237,.22), transparent 55%), var(--card-bg);
+        border-radius: 24px;
+        border: 1px solid var(--card-border);
+        box-shadow: 0 20px 50px rgba(15, 23, 42, .95);
+        padding: 0;
+        overflow: hidden;
+    }
+
+    .promo-index-header h1 {
+        font-weight: 900;
+        font-size: 24px;
+        margin-bottom: 4px;
+        color: var(--text-main);
+    }
+
+    .promo-index-header small {
+        color: #cbd5ff;
+        font-size: 13px;
+        font-weight: 500;
+    }
+
+    .promo-index-topbar {
+        color: #6b7280;
+        padding: 16px 20px 10px;
+        border-bottom: 1px solid rgba(148,163,255,0.3);
+        background: radial-gradient(circle at 0 0, rgba(15,23,42,.96), rgba(2,6,23,1));
+    }
+
+    .filter-label {
+        font-size: 12px;
+        font-weight: 600;
+        color: #e0e7ff;
+        text-transform: uppercase;
+        letter-spacing: .05em;
+        margin-bottom: 4px;
+    }
+
+    .promo-table-wrap {
+        padding: 0;
+    }
+
+        .promo-table-wrap .text-muted {
+            color: #9ca3ff !important;
+        }
+
+        .promo-table-wrap .admin-table td,
+        .promo-table-wrap .admin-table th {
+            color: #eef2ff;
+        }
+
+    .admin-table {
+        width: 100%;
+        margin: 0;
+        border-collapse: collapse;
+        color: #e5e7eb;
+        font-size: 14px;
+        table-layout: fixed;
+    }
+
+        .admin-table thead {
+            background: linear-gradient(135deg, #1d4ed8, #4f46e5);
+        }
+
+        .admin-table th,
+        .admin-table td {
+            padding: 14px 16px;
+            border-bottom: 1px solid rgba(15, 23, 42, .9);
+            vertical-align: middle;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .admin-table th {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: .5px;
+            color: #e0e7ff;
+        }
+
+        .admin-table tbody tr:nth-child(even) td {
+            background: rgba(15, 23, 42, .96);
+        }
+
+        .admin-table tbody tr:nth-child(odd) td {
+            background: rgba(15, 23, 42, .9);
+        }
+
+        .admin-table tbody tr:hover td {
+            background: rgba(30, 64, 175, .45);
+        }
+
+        .admin-table th.col-stt,
+        .admin-table td.col-stt {
+            text-overflow: clip !important;
+        }
+
+    .promo-content-cell {
+        max-width: 260px;
+        color: #e5e7ff;
+    }
+
+    .badge-active,
+    .badge-inactive {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .badge-active {
+        background: rgba(16, 185, 129, .16);
+        border: 1px solid rgba(16, 185, 129, .6);
+        color: #10b981;
+    }
+
+    .badge-inactive {
+        background: rgba(248, 113, 113, .16);
+        border: 1px solid rgba(248, 113, 113, .6);
+        color: #fca5a5;
+    }
+
+    .admin-actions {
+        display: inline-flex;
+        gap: 6px;
+        justify-content: flex-end;
+    }
+
+    .admin-icon-btn {
+        width: 32px;
+        height: 32px;
+        border-radius: 999px;
+        border: 1px solid rgba(148, 163, 255, .45);
+        background: rgba(15, 23, 42, .98);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: #e5e7eb;
+        text-decoration: none;
+        font-size: 13px;
+        padding: 0;
+    }
+
+        .admin-icon-btn:hover {
+            background: rgba(59, 130, 246, .95);
+            border-color: rgba(129, 140, 248, 1);
+            color: #fff;
+        }
+
+        .admin-icon-btn.danger {
+            border-color: rgba(248, 113, 113, .7);
+            color: #fecaca;
+        }
+
+            .admin-icon-btn.danger:hover {
+                background: #ef4444;
+                color: #fff;
+            }
+
+    .admin-table th.col-status,
+    .admin-table td.col-status {
+        overflow: visible !important;
+        text-overflow: clip !important;
+        white-space: nowrap !important;
+    }
+
+    @@media (max-width: 991.98px) {
+        .promo-index-card {
+            border-radius: 18px;
+        }
+
+        .promo-table-wrap {
+            overflow-x: auto;
+        }
+
+        .admin-table {
+            min-width: 1000px;
+        }
+    }
+
+    /* popup chi tiết khuyến mãi */
+    #promoDetailBackdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(15,23,42,.85);
+        z-index: 1050;
+        display: none;
+    }
+
+    .promo-detail-wrap {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+    }
+
+    .promo-detail-card {
+        width: 100%;
+        max-width: 760px;
+        background: radial-gradient(circle at 0 0, rgba(59,130,246,.35), transparent 55%), radial-gradient(circle at 100% 0, rgba(124,58,237,.28), transparent 60%), #020617;
+        border-radius: 22px;
+        border: 1px solid rgba(148,163,255,.6);
+        box-shadow: 0 22px 60px rgba(15,23,42,.96);
+        overflow: hidden;
+        color: #e5e7eb;
+    }
+
+    .promo-detail-header {
+        padding: 14px 18px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: radial-gradient(circle at 0 0, rgba(37,99,235,.7), transparent 60%), rgba(15,23,42,.98);
+        border-bottom: 1px solid rgba(148,163,255,.5);
+        font-weight: 700;
+        font-size: 15px;
+    }
+
+    .promo-detail-body {
+        padding: 18px 20px 18px;
+        font-size: 14px;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: 32px;
+        row-gap: 12px;
+    }
+
+    .promo-detail-row {
+        margin-bottom: 0;
+    }
+
+    .promo-detail-row-full {
+        grid-column: 1 / -1;
+    }
+
+    .promo-detail-label {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: .12em;
+        color: #9ca3af;
+        margin-bottom: 2px;
+    }
+
+    .promo-detail-value {
+        font-size: 15px;
+        font-weight: 600;
+    }
+
+    .promo-detail-desc {
+        font-size: 14px;
+        line-height: 1.6;
+        white-space: pre-wrap;
+    }
+
+    .promo-detail-close {
+        border: none;
+        background: transparent;
+        color: #e5e7eb;
+        font-size: 18px;
+        cursor: pointer;
+    }
+
+    /* Modal xác nhận xóa */
+    #deleteModal {
+        display: none;
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background-color: #fff;
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        padding: 20px;
+        z-index: 1051;
+        min-width: 400px;
+    }
+    #deleteModal .modal-header-custom {
+        font-weight: bold;
+        margin-bottom: 10px;
+        color: black;
+    }
+    #deleteModal .modal-footer-custom {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        margin-top: 20px;
+    }
+    #deleteModal .modal-body-custom {
+        margin-bottom: 15px;
+        color: black;
+    }
+    .modal-backdrop-delete {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+        z-index: 1050;
+    }
+
+    @@media (max-width: 767.98px) {
+        .promo-detail-body {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<div class="container page-promo-index">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div class="promo-index-header">
+            <h1><i class="fa-solid fa-gift me-2"></i>Quản lý khuyến mãi</h1>
+            <small>Tổng: @Model.Count() chương trình</small>
+        </div>
+
+        <div class="d-flex gap-2">
+            <a asp-action="Create" class="btn btn-primary btn-sweep px-3" style="border-radius:999px; padding:9px 20px; font-size:14px; font-weight:700; white-space:nowrap;">
+                <i class="fa-solid fa-plus me-1"></i> Tạo mã mới
+            </a>
+            <a asp-controller="Admin" asp-action="Index" class="btn btn-outline-light-rounded btn-sweep px-3" style="border-radius:999px; padding:9px 20px; font-size:14px; font-weight:700; white-space:nowrap;">
+                <i class="fa-solid fa-arrow-left"></i> Quay lại
+            </a>
+        </div>
+    </div>
+
+    @if (TempData["Message"] != null)
+    {
+        <div class="alert alert-success text-center mb-3"
+             data-auto-dismiss="true"
+             style="max-width:720px;margin:0 auto;border-radius:999px;
+                        background:rgba(22,163,74,0.12);border:1px solid rgba(22,163,74,0.6);
+                        color:#bbf7d0;">
+            <i class="fa-solid fa-circle-check me-2"></i>
+            @TempData["Message"]
+        </div>
+    }
+
+    <div class="promo-index-card">
+        <div class="promo-index-topbar">
+            <!-- TOPBAR: TÌM KIẾM + LỌC NGÀY -->
+            <div class="admin-toolbar">
+                <form method="get" class="admin-search-shell d-flex gap-2 align-items-center" asp-action="Index">
+                    <div class="input-group admin-search-compact">
+                        <input type="text"
+                               name="search"
+                               value="@(ViewBag.Search ?? String.Empty)"
+                               class="form-control admin-search-input"
+                               placeholder="Tên CTKM, mã code, nội dung..." />
+                        <button class="admin-search-btn" type="submit">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                        </button>
+                    </div>
+
+                    <input type="date"
+                           name="fromDate"
+                           value="@(ViewBag.FromDate ?? String.Empty)"
+                           class="form-control admin-role-filter" />
+
+                    <input type="date"
+                           name="toDate"
+                           value="@(ViewBag.ToDate ?? String.Empty)"
+                           class="form-control admin-role-filter" />
+
+                    <select name="onlyActive" class="form-select admin-role-filter">
+                        <option value="">Tất cả</option>
+                        <option value="true" selected="@((bool?)ViewBag.OnlyActive == true)">Đang áp dụng</option>
+                        <option value="false" selected="@((bool?)ViewBag.OnlyActive == false)">Ngưng / hết hạn</option>
+                    </select>
+
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fa-solid fa-filter me-1"></i> Lọc
+                    </button>
+
+                    <a asp-action="Index" class="btn btn-outline-secondary">
+                        <i class="fa-solid fa-xmark"></i>
+                    </a>
+                </form>
+            </div>
+        </div>
+
+        <div class="promo-table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th class="col-stt" style="width:60px;">STT</th>
+                        <th style="width:140px;">Mã code</th>
+                        <th style="width:120px;">Giảm (%)</th>
+                        <th class="col-status" style="width:160px;">Trạng thái</th>
+                        <th class="col-actions text-end" style="width:150px;">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="5" class="text-center py-4 text-muted">
+                                Không có chương trình khuyến mãi nào.
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        foreach (var item in Model)
+                        {
+                            stt++;
+                            var isActive = item.Status == true &&
+                            (!item.StartDay.HasValue || item.StartDay.Value <= DateTime.Now) &&
+                            (!item.EndDay.HasValue || item.EndDay.Value >= DateTime.Now);
+
+                            var fullContent = item.Content ?? "Không có nội dung.";
+
+                            <tr>
+                                <td class="col-stt">@stt</td>
+
+                                <!-- Mã code hiển thị -->
+                                <td>@(item.Code ?? "N/A")</td>
+
+                                <!-- Giảm % hiển thị -->
+                                <td>
+                                    @(item.Discount.HasValue
+                                                                ? item.Discount.Value.ToString("0.#") + " %"
+                                                                : "N/A")
+                                </td>
+
+                                <!-- Trạng thái hiển thị -->
+                                <td class="col-status">
+                                    @if (isActive)
+                                    {
+                                        <span class="badge-active">
+                                            <i class="fa-solid fa-circle-check"></i>
+                                            Đang áp dụng
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge-inactive">
+                                            <i class="fa-solid fa-circle-xmark"></i>
+                                            Ngưng / Hết hạn
+                                        </span>
+                                    }
+                                </td>
+
+                                <!-- Thao tác -->
+                                <td class="text-end col-actions">
+                                    <div class="admin-actions">
+                                        <!-- Xem chi tiết (popup) -->
+                                        <button type="button"
+                                                class="admin-icon-btn"
+                                                title="Chi tiết"
+                                                data-id="@item.PromotionId"
+                                                data-name="@(item.Name ?? "N/A")"
+                                                data-code="@(item.Code ?? "N/A")"
+                                                data-discount="@(item.Discount.HasValue? item.Discount.Value.ToString("0.#") + " %" : "N/A")"
+                                                data-time="@((item.StartDay?.ToString("dd/MM/yyyy") ?? "N/A") + " - " + (item.EndDay?.ToString("dd/MM/yyyy") ?? "N/A"))"
+                                                data-content="@fullContent"
+                                                onclick="openPromotionDetail(this)">
+                                            <i class="fa-regular fa-eye"></i>
+                                        </button>
+
+                                        <!-- Sửa -->
+                                        <a asp-action="Edit"
+                                           asp-route-id="@item.PromotionId"
+                                           class="admin-icon-btn"
+                                           title="Chỉnh sửa">
+                                            <i class="fa-solid fa-pen"></i>
+                                        </a>
+
+                                        <!-- Xóa -->
+                                        <button type="button"
+                                                class="admin-icon-btn danger"
+                                                title="Xóa"
+                                                onclick="showDeletePopup('@item.PromotionId', '@(item.Code ?? item.Name)')">
+                                            <i class="fa-solid fa-trash-can"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+</div>
+
+<!-- popup chi tiết khuyến mãi -->
+<div id="promoDetailBackdrop">
+    <div class="promo-detail-wrap">
+        <div class="promo-detail-card">
+            <div class="promo-detail-header">
+                <span><i class="fa-solid fa-circle-info me-2"></i>Chi tiết khuyến mãi</span>
+                <button type="button" class="promo-detail-close" onclick="closePromotionDetail()">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="promo-detail-body">
+                <div class="promo-detail-row">
+                    <div class="promo-detail-label">Mã CTKM</div>
+                    <div id="promoDetailId" class="promo-detail-value"></div>
+                </div>
+                <div class="promo-detail-row">
+                    <div class="promo-detail-label">Tên chương trình</div>
+                    <div id="promoDetailName" class="promo-detail-value"></div>
+                </div>
+                <div class="promo-detail-row">
+                    <div class="promo-detail-label">Mã code</div>
+                    <div id="promoDetailCode" class="promo-detail-value"></div>
+                </div>
+                <div class="promo-detail-row">
+                    <div class="promo-detail-label">Giảm (%)</div>
+                    <div id="promoDetailDiscount" class="promo-detail-value"></div>
+                </div>
+                <div class="promo-detail-row">
+                    <div class="promo-detail-label">Thời gian</div>
+                    <div id="promoDetailTime" class="promo-detail-value"></div>
+                </div>
+                <div class="promo-detail-row promo-detail-row-full">
+                    <div class="promo-detail-label">Nội dung</div>
+                    <div id="promoDetailContent" class="promo-detail-desc"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Xác nhận xóa -->
+<div class="modal-backdrop-delete" id="modalBackdrop"></div>
+<div id="deleteModal">
+    <div class="modal-header-custom">Xác nhận xóa</div>
+    <div class="modal-body-custom" id="deleteMessage">Bạn có chắc chắn muốn xóa chương trình khuyến mãi này không?</div>
+    <div class="modal-footer-custom">
+        <button type="button" class="btn btn-secondary" onclick="closeDeleteModal()">Hủy</button>
+        <form id="deleteForm" method="post" style="display:inline;">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn btn-danger">Xóa</button>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Popup chi tiết khuyến mãi
+        function openPromotionDetail(btn) {
+            const id = btn.dataset.id || "";
+            const name = btn.dataset.name || "N/A";
+            const code = btn.dataset.code || "N/A";
+            const discount = btn.dataset.discount || "N/A";
+            const time = btn.dataset.time || "N/A";
+            const content = btn.dataset.content || "Không có nội dung.";
+
+            document.getElementById("promoDetailId").textContent = id;
+            document.getElementById("promoDetailName").textContent = name;
+            document.getElementById("promoDetailCode").textContent = code;
+            document.getElementById("promoDetailDiscount").textContent = discount;
+            document.getElementById("promoDetailTime").textContent = time;
+            document.getElementById("promoDetailContent").textContent = content;
+
+            document.getElementById("promoDetailBackdrop").style.display = "block";
+        }
+
+        function closePromotionDetail() {
+            document.getElementById("promoDetailBackdrop").style.display = "none";
+        }
+
+        document.getElementById("promoDetailBackdrop")
+            .addEventListener("click", function (e) {
+                if (e.target === this) {
+                    closePromotionDetail();
+                }
+            });
+
+        // Popup xác nhận xóa
+        let deleteId = null;
+
+        function showDeletePopup(id, name) {
+            deleteId = id;
+            const modal = document.getElementById("deleteModal");
+            const backdrop = document.getElementById("modalBackdrop");
+            const deleteForm = document.getElementById("deleteForm");
+
+            deleteForm.action = `/Promotions/Delete/${id}`;
+            document.getElementById("deleteMessage").innerText = `Bạn có chắc chắn muốn xóa chương trình khuyến mãi "${name}" không?`;
+
+            modal.style.display = "block";
+            backdrop.style.display = "block";
+        }
+
+        function closeDeleteModal() {
+            const modal = document.getElementById("deleteModal");
+            const backdrop = document.getElementById("modalBackdrop");
+            modal.style.display = "none";
+            backdrop.style.display = "none";
+        }
+
+        // Đóng modal khi click vào backdrop
+        document.getElementById("modalBackdrop").addEventListener("click", closeDeleteModal);
+    </script>
+}

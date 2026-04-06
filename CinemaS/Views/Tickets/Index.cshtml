@@ -1,0 +1,347 @@
+@model IEnumerable<CinemaS.Models.Tickets>
+
+@{
+    ViewData["Title"] = "Quản lý Vé";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    var page = (int)(ViewBag.Page ?? 1);
+    var totalPages = (int)(ViewBag.TotalPages ?? 1);
+    var totalItems = (int)(ViewBag.TotalItems ?? 0);
+}
+
+
+<link rel="stylesheet" href="~/css/management.css" />
+<style>
+    .ticket-pager {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-top: 18px;
+    }
+
+    .ticket-page-btn {
+        min-width: 40px;
+        height: 38px;
+        padding: 0 14px;
+        border-radius: 999px;
+        border: 1px solid rgba(148,163,255,.45);
+        background: rgba(15,23,42,.88);
+        color: #e9ecf6;
+        font-weight: 800;
+        font-size: 13px;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+    }
+
+        .ticket-page-btn:hover {
+            filter: brightness(1.08);
+            color: #fff;
+        }
+
+        .ticket-page-btn.is-active {
+            background: linear-gradient(120deg, var(--indigo), var(--purple));
+            border-color: transparent;
+            color: #fff;
+        }
+
+        .ticket-page-btn.is-disabled {
+            opacity: .45;
+            pointer-events: none;
+        }
+
+    /* Modal xác nhận xóa */
+    #deleteModal {
+        display: none;
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background-color: #fff;
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        padding: 20px;
+        z-index: 1051;
+        min-width: 400px;
+    }
+    #deleteModal .modal-header {
+        font-weight: bold;
+        margin-bottom: 10px;
+        color: black;
+    }
+    #deleteModal .modal-footer {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        margin-top: 20px;
+    }
+    #deleteModal .modal-body {
+        margin-bottom: 15px;
+        color: black;
+    }
+    .modal-backdrop-custom {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+        z-index: 1050;
+    }
+</style>
+
+<div class="container-fluid mt-4">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="mb-0"><i class="fas fa-ticket-alt"></i> Quản lý Vé</h1>
+
+        <div class="d-flex gap-2">
+            <a asp-controller="Admin" asp-action="Index" class="btn btn-outline-light-rounded btn-sweep px-3" style="border-radius:999px; padding:9px 20px; font-size:14px; font-weight:700; white-space:nowrap;">
+                <i class="fa-solid fa-arrow-left"></i> Quay lại
+            </a>
+        </div>
+    </div>
+
+    <!-- Alerts -->
+    @if (TempData["Message"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle"></i> @TempData["Message"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    @if (TempData["Warning"] != null)
+    {
+        <div class="alert alert-warning alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-triangle"></i> @TempData["Warning"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-circle"></i> @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- Search & Filter Box -->
+    <div class="admin-toolbar">
+        <form method="get" class="admin-search-shell d-flex gap-2 align-items-center" id="filterForm">
+            <div class="input-group admin-search-compact">
+                <input type="text" name="searchString" value="@ViewData["CurrentFilter"]" class="form-control admin-search-input" placeholder="Mã vé, mã hóa đơn, mã ghế, loại vé..." />
+                <button class="admin-search-btn" type="submit">
+                    <i class="fas fa-search"></i>
+                </button>
+            </div>
+
+            <input type="date" name="fromDate" value="@ViewData["FromDate"]" class="form-control admin-role-filter" onchange="this.form.submit()" />
+
+            <input type="date" name="toDate" value="@ViewData["ToDate"]" class="form-control admin-role-filter" onchange="this.form.submit()" />
+
+            <select name="statusFilter" class="form-select admin-role-filter" onchange="this.form.submit()">
+                @{
+                    var currentStatus = ViewData["StatusFilter"]?.ToString();
+                }
+                <option value="">Tất cả</option>
+                <option value="0" selected="@(currentStatus == "0")">Đang chờ</option>
+                <option value="1" selected="@(currentStatus == "1")">Đã thanh toán</option>
+                <option value="2" selected="@(currentStatus == "2")">Đã hủy</option>
+                <option value="3" selected="@(currentStatus == "3")">Hết hạn</option>
+            </select>
+
+            @if (!string.IsNullOrEmpty(ViewData["CurrentFilter"]?.ToString()) || !string.IsNullOrEmpty(ViewData["FromDate"]?.ToString()) || !string.IsNullOrEmpty(ViewData["ToDate"]?.ToString()) || !string.IsNullOrEmpty(ViewData["StatusFilter"]?.ToString()))
+            {
+                <a href="@Url.Action("Index")" class="btn btn-outline-danger">
+                    <i class="fas fa-times"></i>
+                </a>
+            }
+        </form>
+    </div>
+
+    <!-- Table - sử dụng admin-table-wrap và admin-table -->
+    <div class="admin-table-wrap">
+        <table class="table admin-table align-middle">
+            <thead>
+                <tr>
+                    <th><i class="fa-solid fa-tag"></i>Mã vé</th>
+                    <th><i class="fa-solid fa-file-invoice"></i>Hóa đơn</th>
+                    <th><i class="fa-solid fa-film"></i>Suất chiếu</th>
+                    <th><i class="fa-solid fa-couch"></i>Ghế</th>
+                    <th><i class="fa-solid fa-ticket"></i>Loại vé</th>
+                    <th><i class="fa-solid fa-money-bill"></i>Giá vé</th>
+                    <th><i class="fa-solid fa-calendar"></i>Ngày tạo</th>
+                    <th style="text-align:right;"><i class="fa-solid fa-ellipsis-vertical"></i>Hành động</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model != null && Model.Any())
+                {
+                    foreach (var ticket in Model)
+                    {
+                        <tr>
+                            <td><strong>@ticket.TicketId</strong></td>
+                            <td>@ticket.InvoiceId</td>
+                            <td>@ticket.ShowTimeId</td>
+                            <td>@ticket.SeatId</td>
+                            <td>@ticket.TicketTypeId</td>
+                            <td class="text-end" style="color: #fbbf24; font-weight: 700;">@(ticket.Price?.ToString("N0") ?? "0") đ</td>
+                            <td>@ticket.CreatedBooking?.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td class="text-end">
+                                <!-- XEM CHI TIẾT -->
+                                <a asp-controller="Tickets"
+                                   asp-action="Details"
+                                   asp-route-id="@ticket.TicketId"
+                                   class="admin-icon-btn"
+                                   title="Xem chi tiết">
+                                    <i class="fa-regular fa-eye"></i>
+                                </a>
+
+                                <!-- XÓA -->
+                                <button type="button"
+                                        class="admin-icon-btn admin-icon-btn-danger"
+                                        title="Xóa"
+                                        onclick="showDeletePopup('@ticket.TicketId')">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            </td>
+
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="8" class="text-center admin-text-muted py-4">
+                            <i class="fas fa-inbox fa-3x mb-3 d-block"></i>
+                            <strong>Không tìm thấy vé nào</strong>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    @if (totalPages > 1)
+    {
+        
+        @* Pagination: show first 2, last 2, and a sliding window around current page with ellipses *@
+        <div class="ticket-pager">
+            <!-- Prev -->
+            <a class="ticket-page-btn @(page <= 1 ? "is-disabled" : "")"
+               asp-action="Index"
+               asp-route-page="@(page - 1)"
+               asp-route-searchString="@ViewData["CurrentFilter"]"
+               asp-route-fromDate="@ViewData["FromDate"]"
+               asp-route-toDate="@ViewData["ToDate"]"
+               asp-route-statusFilter="@ViewData["StatusFilter"]">
+                <i class="fa-solid fa-chevron-left"></i>
+            </a>
+
+            @{
+                var current = page;
+                var total = totalPages;
+                var around = 2; // pages to show around current
+                var edge = 2; // pages to always show at start and end
+                var set = new System.Collections.Generic.SortedSet<int>();
+                // Always include first and last edge pages
+                for (int i = 1; i <= Math.Min(edge, total); i++) set.Add(i);
+                for (int i = Math.Max(1, total - edge + 1); i <= total; i++) set.Add(i);
+                // Include window around current
+                for (int i = current - around; i <= current + around; i++) if (i >= 1 && i <= total) set.Add(i);
+
+                var items = new System.Collections.Generic.List<int?>();
+                int last = 0;
+                foreach (var p in set)
+                {
+                    if (last != 0 && p - last > 1)
+                    {
+                        items.Add(null); // ellipsis marker
+                    }
+                    items.Add(p);
+                    last = p;
+                }
+            }
+
+            @foreach (var it in items)
+            {
+                if (it == null)
+                {
+                    <span class="ticket-page-btn is-disabled">...</span>
+                }
+                else
+                {
+                    var p = it.Value;
+                    <a class="ticket-page-btn @(p == page ? "is-active" : "")"
+                       asp-action="Index"
+                       asp-route-page="@p"
+                       asp-route-searchString="@ViewData["CurrentFilter"]"
+                       asp-route-fromDate="@ViewData["FromDate"]"
+                       asp-route-toDate="@ViewData["ToDate"]"
+                       asp-route-statusFilter="@ViewData["StatusFilter"]">
+                        @p
+                    </a>
+                }
+            }
+
+            <!-- Next -->
+            <a class="ticket-page-btn @(page >= totalPages ? "is-disabled" : "")"
+               asp-action="Index"
+               asp-route-page="@(page + 1)"
+               asp-route-searchString="@ViewData["CurrentFilter"]"
+               asp-route-fromDate="@ViewData["FromDate"]"
+               asp-route-toDate="@ViewData["ToDate"]"
+               asp-route-statusFilter="@ViewData["StatusFilter"]">
+                <i class="fa-solid fa-chevron-right"></i>
+            </a>
+        </div>
+    }
+
+</div>
+
+<!-- Modal Xác nhận xóa -->
+<div class="modal-backdrop-custom" id="modalBackdrop"></div>
+<div id="deleteModal">
+    <div class="modal-header">Xác nhận xóa</div>
+    <div class="modal-body" id="deleteMessage">Bạn có chắc chắn muốn xóa vé này không?</div>
+    <div class="modal-footer" id="deleteButtons">
+        <button type="button" class="btn btn-secondary" onclick="closeModal()">Hủy</button>
+        <form id="deleteForm" method="post" style="display:inline;">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn btn-danger">Xóa</button>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        let deleteId = null;
+
+        function showDeletePopup(id) {
+            deleteId = id;
+            const modal = document.getElementById("deleteModal");
+            const backdrop = document.getElementById("modalBackdrop");
+            const deleteForm = document.getElementById("deleteForm");
+
+            deleteForm.action = `/Tickets/Delete/${id}`;
+            document.getElementById("deleteMessage").innerText = `Bạn có chắc chắn muốn xóa vé "${id}" không?`;
+
+            modal.style.display = "block";
+            backdrop.style.display = "block";
+        }
+
+        function closeModal() {
+            const modal = document.getElementById("deleteModal");
+            const backdrop = document.getElementById("modalBackdrop");
+            modal.style.display = "none";
+            backdrop.style.display = "none";
+        }
+
+        // Đóng modal khi click vào backdrop
+        document.getElementById("modalBackdrop").addEventListener("click", closeModal);
+    </script>
+}

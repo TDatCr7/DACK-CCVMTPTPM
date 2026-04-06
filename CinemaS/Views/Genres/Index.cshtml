@@ -1,0 +1,509 @@
+﻿@model IEnumerable<CinemaS.Models.Genres>
+
+@{
+    ViewData["Title"] = "Quản lý Thể Loại";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    var page = (int)(ViewBag.Page ?? 1);
+    var totalPages = (int)(ViewBag.TotalPages ?? 1);
+}
+
+<style>
+    /* =========================
+           GENRES - INDEX (FULL + CHỈ FIX 2 CHỖ)
+           1) XÓA “ĐƯỜNG KẺ/TRẮNG” DƯ Ở CUỐI TABLE (bootstrap border-bottom)
+           2) FIX CỘT THAO TÁC: HẾT DƯ BÊN PHẢI + KHÔNG CÓ VẠCH DỌC THỪA
+           ========================= */
+
+    /* bỏ panel nhỏ (chỉ giữ chữ "Tổng") */
+    .genres-index .genres-panel {
+        padding: 0 !important;
+        border: 0 !important;
+        background: transparent !important;
+        box-shadow: none !important;
+    }
+
+    .genres-index .genres-sub {
+        margin: 0 0 12px !important;
+        padding: 0 2px !important;
+        line-height: 1.55 !important;
+        font-weight: 900;
+        color: rgba(226,232,240,.92);
+    }
+
+    .genres-index .admin-table-wrap {
+        margin-top: 10px !important;
+        padding-bottom: 0 !important;
+    }
+
+    /* TABLE: GIỮ style site (separate) + full width */
+    .genres-index .admin-table {
+        width: 100% !important;
+        table-layout: fixed;
+        margin-bottom: 0 !important;
+        /* QUAN TRỌNG: giữ đường kẻ đúng theo CSS site */
+        border-collapse: separate !important;
+        border-spacing: 0 !important;
+    }
+
+        /* (1) XÓA đường kẻ/trắng dư do bootstrap: .table > * > * có border-bottom */
+        .genres-index .admin-table > :not(caption) > * > * {
+            border-bottom: 0 !important;
+        }
+
+        .genres-index .admin-table th,
+        .genres-index .admin-table td {
+            vertical-align: middle !important;
+            padding: 14px 16px !important;
+        }
+
+            .genres-index .admin-table th i,
+            .genres-index .admin-table td i {
+                margin-right: 6px;
+            }
+
+    /* CỘT */
+    .genres-index .col-id {
+        width: 140px;
+        white-space: nowrap;
+    }
+
+    .genres-index .col-name {
+        width: 260px;
+    }
+
+    .genres-index .col-desc {
+        width: auto;
+        white-space: normal;
+        word-break: break-word;
+    }
+
+    /* (2) CỘT THAO TÁC: thu hẹp vừa đủ 3 icon, canh giữa */
+    .genres-index .col-actions {
+        width: 190px !important; /* vừa đủ 3 icon, hết dư */
+        white-space: nowrap;
+        text-align: center !important;
+        padding-left: 12px !important;
+        padding-right: 12px !important;
+    }
+
+    /* header thao tác canh giữa */
+    .genres-index thead th.col-actions {
+        text-align: center !important;
+    }
+
+    /* bỏ vạch dọc thừa của cột cuối (thead/tbody) */
+    .genres-index .admin-table thead th.col-actions,
+    .genres-index .admin-table tbody td.col-actions {
+        border-right: none !important;
+    }
+
+    /* tên đậm */
+    .genres-index td.col-name strong {
+        font-weight: 900;
+    }
+
+    /* THAO TÁC: 1 hàng, nằm GIỮA cột, không xuống dòng */
+    .genres-index .admin-actions {
+        width: 100%;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 12px !important;
+        flex-wrap: nowrap !important;
+        white-space: nowrap !important;
+        line-height: 1 !important;
+    }
+
+    .genres-index .admin-actions .admin-icon-btn {
+        width: 38px !important;
+        height: 38px !important;
+        min-width: 38px !important;
+        min-height: 38px !important;
+        padding: 0 !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        border-radius: 999px !important;
+        box-sizing: border-box !important;
+    }
+
+            .genres-index .admin-actions .admin-icon-btn i {
+                margin: 0 !important;
+                line-height: 1 !important;
+                font-size: 15px;
+            }
+
+    
+    /* (giữ nguyên phần divider/pager như code bạn đang dùng) */
+    .genres-index .admin-table tbody tr {
+        border-bottom: 1px solid rgba(148,163,255,.12);
+    }
+
+        .genres-index .admin-table tbody tr:last-child {
+            border-bottom: 0 !important;
+        }
+
+    .genres-index .admin-table,
+    .genres-index .admin-table thead,
+    .genres-index .admin-table tbody,
+    .genres-index .admin-table tr,
+    .genres-index .admin-table th,
+    .genres-index .admin-table td {
+        box-shadow: none !important;
+    }
+
+    .genres-index .genres-pager {
+        margin-top: 0 !important;
+        padding: 14px 0 6px !important;
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        border-top: 1px solid rgba(148,163,255,.14);
+        background: transparent !important;
+        box-shadow: none !important;
+    }
+
+    .genres-index .genres-page-btn {
+        min-width: 42px;
+        height: 40px;
+        padding: 0 14px;
+        border-radius: 999px;
+        border: 1px solid rgba(148,163,255,.35);
+        background: rgba(15,23,42,.72);
+        color: #e5e7eb;
+        font-weight: 900;
+        font-size: 13px;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        box-shadow: none !important;
+    }
+
+        .genres-index .genres-page-btn:hover {
+            filter: brightness(1.08);
+            color: #fff;
+        }
+
+        .genres-index .genres-page-btn.is-active {
+            background: linear-gradient(120deg,#3b5ccc,#7c3aed);
+            border-color: transparent;
+            color: #fff;
+            box-shadow: none !important;
+        }
+
+        .genres-index .genres-page-btn.is-disabled {
+            opacity: .45;
+            pointer-events: none;
+        }
+
+    /* MODAL (giữ nguyên) */
+    #genreDetailBackdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(15,23,42,.85);
+        z-index: 1050;
+        display: none;
+    }
+
+    .genre-detail-wrap {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+    }
+
+    .genre-detail-card {
+        width: 100%;
+        max-width: 520px;
+        background: radial-gradient(circle at 0 0, rgba(59,130,246,.35), transparent 55%), radial-gradient(circle at 100% 0, rgba(124,58,237,.28), transparent 60%), #020617;
+        border-radius: 22px;
+        border: 1px solid rgba(148,163,255,.6);
+        box-shadow: 0 22px 60px rgba(15,23,42,.96);
+        overflow: hidden;
+        color: #e5e7eb;
+    }
+
+    .genre-detail-header {
+        padding: 14px 18px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: radial-gradient(circle at 0 0, rgba(37,99,235,.7), transparent 60%), rgba(15,23,42,.98);
+        border-bottom: 1px solid rgba(148,163,255,.5);
+        font-weight: 700;
+        font-size: 15px;
+    }
+
+    .genre-detail-body {
+        padding: 18px 20px 16px;
+        font-size: 14px;
+    }
+
+    .genre-detail-row {
+        margin-bottom: 10px;
+    }
+
+    .genre-detail-label {
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: .1em;
+        color: #9ca3af;
+        margin-bottom: 2px;
+    }
+
+    .genre-detail-value {
+        font-size: 15px;
+        font-weight: 600;
+        color: #f1f5ff;
+    }
+
+    .genre-detail-desc {
+        font-size: 14px;
+        line-height: 1.6;
+        white-space: pre-wrap;
+        color: rgba(226,232,240,.92);
+        font-weight: 700;
+    }
+
+    .genre-detail-close {
+        border: none;
+        background: transparent;
+        color: #e5e7eb;
+        font-size: 18px;
+        cursor: pointer;
+    }
+    /* =========================
+       PAGINATION (ADD)
+       ========================= */
+    .genres-pager {
+        margin-top: 16px;
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .genres-page-btn {
+        min-width: 40px;
+        height: 38px;
+        padding: 0 14px;
+        border-radius: 999px;
+        border: 1px solid rgba(148,163,255,.45);
+        background: rgba(15,23,42,.85);
+        color: #e5e7eb;
+        font-weight: 800;
+        font-size: 13px;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        box-shadow: 0 10px 24px rgba(15,23,42,.75);
+    }
+
+        .genres-page-btn:hover {
+            filter: brightness(1.08);
+            color: #fff;
+        }
+
+        .genres-page-btn.is-active {
+            background: linear-gradient(120deg, #3b5ccc, #7c3aed);
+            border-color: transparent;
+            color: #fff;
+        }
+
+        .genres-page-btn.is-disabled {
+            opacity: .45;
+            pointer-events: none;
+        }
+
+</style>
+
+<div class="admin-shell movies-admin movies-crud genres-index">
+    <div class="admin-panel">
+        <div class="crud-head">
+            <h1 class="crud-title">
+                <i class="fa-solid fa-layer-group"></i>
+                Quản lý Thể Loại
+            </h1>
+
+            <div class="crud-actions">
+                <a asp-action="Create" class="btn btn-primary btn-sweep px-3">
+                    <i class="fa-solid fa-plus me-1"></i> Tạo mới
+                </a>
+                <a asp-controller="Admin" asp-action="Index" class="btn btn-outline-light-rounded btn-sweep px-3">
+                    <i class="fa-solid fa-arrow-left-long me-1"></i> Quay lại
+                </a>
+            </div>
+        </div>
+
+        <div class="crud-divider"></div>
+
+        <div class="crud-body">
+            <div class="genres-panel">
+                <div class="genres-sub">
+                    Tổng: @(ViewBag.TotalItems ?? 0) thể loại
+                </div>
+
+                <div class="admin-table-wrap">
+                    <table class="table admin-table align-middle">
+                        <thead>
+                            <tr>
+                                <th class="col-id"><i class="fa-solid fa-hashtag"></i>Mã</th>
+                                <th class="col-name"><i class="fa-solid fa-tag"></i>Tên thể loại</th>
+                                <th class="col-desc"><i class="fa-solid fa-align-left"></i>Mô tả</th>
+                                <th class="col-actions"><i class="fa-solid fa-ellipsis-vertical"></i>Thao tác</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @if (!Model.Any())
+                            {
+                                <tr>
+                                    <td colspan="4" class="text-center admin-text-muted py-4">
+                                        Không có thể loại nào.
+                                    </td>
+                                </tr>
+                            }
+                            else
+                            {
+                                foreach (var item in Model)
+                                {
+                                    var fullDesc = item.Description ?? "N/A";
+                                    var shortDesc = fullDesc;
+                                    if (!string.IsNullOrEmpty(fullDesc) && fullDesc.Length > 50)
+                                    {
+                                        shortDesc = fullDesc.Substring(0, 50) + "...";
+                                    }
+
+                                    <tr>
+                                        <td class="admin-text-muted col-id">@item.GenresId</td>
+                                        <td class="col-name"><strong>@(item.Name ?? "N/A")</strong></td>
+                                        <td class="admin-text-muted col-desc">@shortDesc</td>
+
+                                        <td class="col-actions">
+                                            <div class="admin-actions">
+                                                <button type="button"
+                                                        class="admin-icon-btn"
+                                                        title="Chi tiết"
+                                                        data-id="@item.GenresId"
+                                                        data-name="@item.Name"
+                                                        data-desc="@fullDesc"
+                                                        onclick="openGenreDetail(this)">
+                                                    <i class="fa-regular fa-circle-question"></i>
+                                                </button>
+
+                                                <a asp-action="Edit"
+                                                   asp-route-id="@item.GenresId"
+                                                   class="admin-icon-btn"
+                                                   title="Chỉnh sửa">
+                                                    <i class="fa-solid fa-pen"></i>
+                                                </a>
+
+                                                <a asp-action="Delete"
+                                                   asp-route-id="@item.GenresId"
+                                                   class="admin-icon-btn admin-icon-btn-danger"
+                                                   title="Xóa">
+                                                    <i class="fa-solid fa-trash-can"></i>
+                                                </a>
+                                            </div>
+                                        </td>
+
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+                    @{
+                        var prevPage = page - 1;
+                        var nextPage = page + 1;
+                    }
+
+                    @if (totalPages > 1)
+                    {
+                        <div class="genres-pager">
+                            <a class="genres-page-btn @(page <= 1 ? "is-disabled" : "")"
+                               asp-action="Index"
+                               asp-route-page="@prevPage">
+                                <i class="fa-solid fa-chevron-left"></i>
+                            </a>
+
+                            @for (int i = 1; i <= totalPages; i++)
+                            {
+                                <a class="genres-page-btn @(i == page ? "is-active" : "")"
+                                   asp-action="Index"
+                                   asp-route-page="@i">
+                                    @i
+                                </a>
+                            }
+
+                            <a class="genres-page-btn @(page >= totalPages ? "is-disabled" : "")"
+                               asp-action="Index"
+                               asp-route-page="@nextPage">
+                                <i class="fa-solid fa-chevron-right"></i>
+                            </a>
+                        </div>
+                    }
+
+        </div>
+    </div>
+</div>
+
+<!-- Modal chi tiết thể loại -->
+<div id="genreDetailBackdrop">
+    <div class="genre-detail-wrap">
+        <div class="genre-detail-card">
+            <div class="genre-detail-header">
+                <span><i class="fa-solid fa-circle-info me-2"></i>Chi tiết thể loại</span>
+                <button type="button" class="genre-detail-close" onclick="closeGenreDetail()">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="genre-detail-body">
+                <div class="genre-detail-row">
+                    <div class="genre-detail-label">Mã thể loại</div>
+                    <div id="genreDetailId" class="genre-detail-value"></div>
+                </div>
+                <div class="genre-detail-row">
+                    <div class="genre-detail-label">Tên thể loại</div>
+                    <div id="genreDetailName" class="genre-detail-value"></div>
+                </div>
+                <div class="genre-detail-row">
+                    <div class="genre-detail-label">Mô tả</div>
+                    <div id="genreDetailDesc" class="genre-detail-desc"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function openGenreDetail(btn) {
+            const id = btn.dataset.id || "";
+            const name = btn.dataset.name || "N/A";
+            const desc = btn.dataset.desc || "N/A";
+
+            document.getElementById("genreDetailId").textContent = id;
+            document.getElementById("genreDetailName").textContent = name;
+            document.getElementById("genreDetailDesc").textContent = desc;
+
+            document.getElementById("genreDetailBackdrop").style.display = "block";
+        }
+
+        function closeGenreDetail() {
+            document.getElementById("genreDetailBackdrop").style.display = "none";
+        }
+
+        document.getElementById("genreDetailBackdrop")
+            .addEventListener("click", function (e) {
+                if (e.target === this) closeGenreDetail();
+            });
+    </script>
+}

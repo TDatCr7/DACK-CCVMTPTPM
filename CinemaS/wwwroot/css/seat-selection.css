@@ -1,0 +1,640 @@
+/* ===== SEAT SELECTION CSS (Responsive + Centered) ===== */
+:root {
+    --seat-size: 45px; /* PC mặc định */
+    --gap-size: 6px;
+    /* ✅ Tính toán max width/height cho 40 ghế ngang, 30 ghế dọc */
+    --max-seats-horizontal: 40;
+    --max-seats-vertical: 30;
+    --row-label-width: 45px;
+}
+
+/* Giảm kích thước trên tablet/mobile */
+@media (max-width: 992px) {
+    :root {
+        --seat-size: 38px;
+        --gap-size: 5px;
+    }
+}
+
+@media (max-width: 576px) {
+    :root {
+        --seat-size: 32px;
+        --gap-size: 4px;
+    }
+}
+
+/* ==== Layout chính ==== */
+.seat-selection-container {
+    max-width: 1400px;
+    margin: 20px auto;
+    padding: 20px;
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+    border-radius: 15px;
+    color: #fff;
+}
+
+/* ==== Phần thông tin phim ==== */
+.movie-info {
+    display: flex;
+    gap: 12px; /* reduced gap */
+    margin-bottom: 20px; /* slightly smaller */
+    padding: 12px; /* reduced padding to make block more compact */
+    background: rgba(255, 255, 255, 0.03);
+    border-radius: 10px;
+    backdrop-filter: blur(6px);
+    align-items: center; /* vertically center poster + text */
+    justify-content: flex-start; /* ensure left alignment */
+}
+
+.movie-poster img {
+    width: 96px; /* slightly smaller poster */
+    height: 144px;
+    object-fit: cover;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.45);
+}
+
+.movie-details {
+    flex: 1 1 auto; /* allow details to grow but remain compact */
+    min-width: 0; /* allow truncation if needed */
+    text-align: left; /* force left alignment */
+}
+
+    .movie-details h2 {
+        font-size: 20px; /* slightly smaller to reduce width */
+        color: #ffd700;
+        margin: 0 0 6px 0;
+        line-height: 1.15;
+    }
+
+    .movie-details p {
+        font-size: 14px; /* slightly smaller */
+        color: #e0e0e0;
+        margin: 4px 0;
+    }
+
+    .movie-details i {
+        color: #ffd700;
+        margin-right: 8px;
+    }
+
+/* ==== Màn hình ==== */
+.screen-container {
+    text-align: center;
+    margin: 40px 0 25px 0;
+}
+
+.screen {
+    display: inline-block;
+    padding: 12px 100px;
+    background: linear-gradient(180deg, #ffffff 0%, #cccccc 100%);
+    color: #333;
+    font-weight: bold;
+    font-size: 18px;
+    border-radius: 0 0 50px 50px;
+    box-shadow: 0 8px 25px rgba(255,255,255,0.3);
+}
+
+/* ==== Sơ đồ ghế - ✅ SCROLL WRAPPER với max-width/height cho 40x30 ghế ==== */
+.seat-layout-scroll-wrapper {
+    width: 100%;
+    max-width: calc((var(--row-label-width) * 2) + (var(--seat-size) * var(--max-seats-horizontal)) + (var(--gap-size) * (var(--max-seats-horizontal) + 1)) + 40px);
+    max-height: calc(var(--seat-size) + (var(--seat-size) * var(--max-seats-vertical)) + (var(--gap-size) * var(--max-seats-vertical)) + 60px);
+    overflow-x: auto;
+    overflow-y: auto;
+    padding: 12px 16px;
+    scrollbar-width: thin;
+    box-sizing: border-box;
+    display: flex;
+    justify-content: center; /* changed: default to left-align to remove large centered gap */
+    margin: 0 auto;
+}
+
+    /* When previously content overflowed we forced left alignment; keep same behavior explicitly */
+    .seat-layout-scroll-wrapper.overflowing {
+        justify-content: flex-start;
+    }
+
+/* Nội dung */
+.seats-grid-container {
+    margin: 30px 0;
+    padding: 20px;
+    background: rgba(0,0,0,0.3);
+    border-radius: 10px;
+    box-sizing: border-box;
+    display: inline-flex;
+    flex-direction: column;
+    min-width: min-content;
+}
+
+/* ===== Cột số (1–14+) ===== */
+.column-numbers {
+    display: flex;
+    align-items: flex-end;
+    margin-bottom: clamp(4px, 1vw, 8px);
+    gap: var(--gap-size);
+    height: var(--seat-size);
+    transform: translateY(2px);
+    flex-wrap: nowrap;
+    min-width: min-content;
+}
+
+.row-label-space {
+    width: var(--seat-size);
+    height: var(--seat-size);
+    flex-shrink: 0;
+}
+
+.column-number {
+    width: var(--seat-size);
+    height: var(--seat-size);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(12px, 2vw, 16px);
+    font-weight: bold;
+    color: #ffd700;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 6px;
+}
+
+/* ===== Hàng ghế ===== */
+.seat-row {
+    display: flex;
+    align-items: center;
+    margin: 6px 0;
+    gap: var(--gap-size);
+    min-width: min-content;
+}
+
+.row-label {
+    width: var(--seat-size);
+    height: var(--seat-size);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffd700;
+    font-weight: bold;
+    font-size: clamp(14px, 2vw, 18px);
+}
+
+.seats-in-row {
+    display: flex;
+    gap: var(--gap-size);
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+}
+
+/* ===== Ghế ===== */
+.seat {
+    width: var(--seat-size);
+    height: var(--seat-size);
+    flex-shrink: 0;
+    background: linear-gradient(135deg, #4a5568 0%, #2d3748 100%);
+    border: 2px solid #718096;
+    border-radius: 8px 8px 2px 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    position: relative;
+}
+
+    .seat:hover:not(.booked) {
+        transform: scale(1.08);
+        box-shadow: 0 4px 12px rgba(255,215,0,0.5);
+    }
+
+    .seat.vip {
+        border-color: #ffd700;
+        background: linear-gradient(135deg, #ff8c00 0%, #ff6b00 100%);
+    }
+
+    .seat.selected {
+        background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+        border-color: #60a5fa;
+    }
+
+    .seat.booked {
+        background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        border-color: #991b1b;
+        cursor: not-allowed;
+        opacity: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+.couple-seat-wrapper.booked,
+.couple-seat-wrapper.booked .seat {
+    cursor: not-allowed !important;
+    pointer-events: none !important;
+}
+
+.broken-icon {
+    position: absolute;
+    font-size: 20px;
+    color: #ef4444;
+    font-weight: bold;
+}
+
+/* Badge ghế (V, CP) */
+.seat-badge {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    background: #ef4444;
+    color: #fff;
+    font-size: 10px;
+    font-weight: bold;
+    padding: 2px 6px;
+    border-radius: 10px;
+}
+
+/* Aisle visual style */
+.aisle-seat-visual,
+.seat.aisle-seat-visual {
+    background: linear-gradient(135deg, rgba(107, 114, 128, 0.15) 0%, rgba(75, 85, 99, 0.15) 100%) !important;
+    border: 2px dashed rgba(156, 163, 175, 0.3) !important;
+    cursor: not-allowed !important;
+    pointer-events: none !important;
+    opacity: 0.5 !important;
+}
+
+    .aisle-seat-visual:hover {
+        transform: none !important;
+        box-shadow: none !important;
+    }
+
+    .aisle-seat-visual .aisle-marker {
+        font-size: 18px;
+        color: rgba(156, 163, 175, 0.6);
+        font-weight: bold;
+        letter-spacing: 2px;
+        user-select: none;
+    }
+
+/* Icon người */
+.user-icon-wrapper {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    top: 0;
+    left: 0;
+}
+
+.seat.selected .user-icon-wrapper {
+    display: flex;
+}
+
+.user-icon {
+    width: 20px;
+    height: 20px;
+    filter: brightness(0) invert(1);
+}
+
+/* Ẩn label khi ghế được selected */
+.seat.selected .seat-label-small {
+    display: none;
+}
+
+.seat .seat-label-small {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: bold;
+    width: 100%;
+    height: 100%;
+}
+
+/* ===== Ghế đôi ===== */
+.couple-seat-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    /* Make couple seat take up the space of 2 individual seats */
+    width: calc(var(--seat-size) * 2 + var(--gap-size));
+}
+
+.couple-seat {
+    width: 100%;
+    height: calc(var(--seat-size) + 5px);
+    background: linear-gradient(135deg, #ec4899 0%, #be185d 100%);
+    border: 3px solid #f472b6;
+    border-radius: 25px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+    position: relative;
+}
+
+.couple-seat-wrapper.selected .couple-seat {
+    background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+    border-color: #60a5fa;
+}
+
+.couple-seat-wrapper.booked .couple-seat {
+    background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+    border-color: #991b1b;
+    cursor: not-allowed;
+}
+
+.couple-seat-wrapper:hover:not(.booked) .couple-seat {
+    transform: scale(1.08);
+    box-shadow: 0 4px 12px rgba(255,215,0,0.5);
+}
+
+.couple-seat .user-icons {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    height: 100%;
+}
+
+    .couple-seat .user-icons .user-icon {
+        width: 16px;
+        height: 16px;
+        filter: brightness(0) invert(1);
+    }
+
+/* Ẩn label khi ghế đôi được selected */
+.couple-seat-wrapper.selected .couple-seat .seat-label-small {
+    display: none;
+}
+
+.couple-seat .seat-label-small {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: bold;
+    width: 100%;
+    height: 100%;
+}
+
+/* ===== Chú thích ===== */
+.legend {
+    margin: 40px 0 20px 0;
+    padding: 20px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 10px;
+}
+
+.legend-title {
+    font-size: 18px;
+    font-weight: bold;
+    color: #ffd700;
+    margin-bottom: 15px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.legend-items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    align-items: center;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 120px;
+}
+
+    .legend-item span {
+        font-size: 14px;
+        white-space: nowrap;
+    }
+
+    /* Ensure proper alignment for 'Đã Đặt' legend */
+    .legend-item .seat.booked {
+        background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        border-color: #991b1b;
+        opacity: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+        .legend-item .seat.booked .fa-check {
+            color: white;
+            font-size: 16px;
+        }
+
+    .legend-item .aisle-seat-visual {
+        width: var(--seat-size);
+        height: var(--seat-size);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 8px;
+        background: rgba(156,163,175,0.08);
+    }
+
+/* ===== Thông tin đặt vé ===== */
+.booking-summary {
+    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.5);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 30px;
+    flex-wrap: wrap;
+}
+
+.selected-info strong, .total-price strong {
+    color: #ffd700;
+}
+
+#totalPrice {
+    color: #22c55e;
+    font-size: 22px;
+    font-weight: bold;
+}
+
+.btn-book {
+    padding: 12px 30px;
+    background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-weight: bold;
+    font-size: 16px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+    .btn-book:hover:not(:disabled) {
+        background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+        transform: translateY(-2px);
+    }
+
+    .btn-book:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+/* ===== Responsive cho mobile ===== */
+@media (max-width: 768px) {
+    .movie-info {
+        flex-direction: column;
+        padding: 10px;
+        gap: 10px;
+        text-align: center;
+        align-items: center;
+    }
+
+    .movie-details {
+        text-align: center;
+    }
+
+    .movie-poster img {
+        width: 120px;
+        height: 180px;
+    }
+}
+
+/* ===== SNACK SELECTION ===== */
+.snack-selection {
+    margin: 30px 0 20px 0;
+    padding: 20px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 10px;
+}
+
+.snack-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    padding: 10px;
+    border-radius: 8px;
+    transition: background 0.3s ease;
+}
+
+    .snack-header:hover {
+        background: rgba(255,255,255,0.1);
+    }
+
+    .snack-header h5 {
+        color: #ffd700;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+.btn-collapse {
+    background: none;
+    border: none;
+    color: #ffd700;
+    font-size: 18px;
+    cursor: pointer;
+    padding: 0;
+    transition: transform 0.3s ease;
+}
+
+.snack-content {
+    margin-top: 15px;
+    display: block;
+}
+
+    .snack-content.close {
+        display: none;
+    }
+
+.snack-card {
+    background: rgba(255,255,255,0.08);
+    border-radius: 10px;
+    overflow: hidden;
+    transition: transform 0.3s ease;
+}
+
+    .snack-card:hover {
+        transform: translateY(-5px);
+    }
+
+.snack-image {
+    width: 100%;
+    height: 150px;
+    overflow: hidden;
+    background: rgba(0,0,0,0.3);
+}
+
+    .snack-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+.snack-info {
+    padding: 12px;
+    text-align: center;
+}
+
+.snack-name {
+    color: #fff;
+    font-size: 14px;
+    margin-bottom: 5px;
+}
+
+.snack-price {
+    color: #22c55e;
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+.snack-checkbox-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.snack-checkbox {
+    display: none;
+}
+
+.checkmark {
+    background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+    color: #fff;
+    padding: 6px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.snack-checkbox:checked + .checkmark {
+    background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+}
+
+/* Snack counter badge */
+.snack-badge-count {
+    background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+    color: #fff;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: bold;
+    margin-left: 8px;
+    display: inline-block;
+}
