@@ -1,0 +1,386 @@
+﻿@model CinemaS.Models.Movies
+@{
+    ViewData["Title"] = "Cập nhật phim";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    var participants = (List<CinemaS.Models.Participants>)ViewBag.Participants ?? new();
+    var selectedDir = ViewBag.CurrentDirectors as List<string> ?? new();
+    var selectedAct = ViewBag.CurrentActors as List<string> ?? new();
+    var genres = (List<CinemaS.Models.Genres>)ViewBag.Genres ?? new();
+    var currentGenres = ViewBag.CurrentGenres as List<string> ?? new();
+}
+
+<!-- DÙNG CÙNG CSS VỚI CREATE: movies-create -->
+<div class="admin-shell movies-admin movies-crud movies-create">
+    <div class="admin-panel">
+        <div class="crud-head">
+            <h1 class="crud-title">
+                <i class="fa-solid fa-film"></i>
+                Cập nhật phim
+            </h1>
+
+            <div class="crud-actions">
+                <a class="btn btn-outline-light-rounded btn-sweep px-3" asp-action="Details" asp-route-id="@Model.MoviesId">
+                    <i class="fa-solid fa-eye me-1"></i> Xem
+                </a>
+                <button type="button" class="btn btn-outline-light-rounded btn-sweep px-3" onclick="history.back()">
+                    <i class="fa-solid fa-arrow-left-long me-1"></i> Quay lại
+                </button>
+                <button type="submit" form="movieEditForm" class="btn btn-primary btn-sweep px-3">
+                    <i class="fa-solid fa-floppy-disk me-1"></i> Lưu
+                </button>
+            </div>
+        </div>
+
+        <div class="crud-divider"></div>
+
+        <div class="crud-body">
+            <form id="movieEditForm" asp-action="Edit" enctype="multipart/form-data" novalidate>
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="MoviesId" />
+                <div asp-validation-summary="ModelOnly" id="customValidationMsg" class="text-danger mb-2 d-none"></div>
+
+                <div class="row g-3">
+                    <!-- LEFT: bọc panel giống CREATE (dùng class create-panel của CSS CREATE) -->
+                    <div class="col-lg-8">
+                        <div class="create-panel">
+                            <div class="row g-3">
+                                <div class="col-12">
+                                    <label asp-for="Title" class="form-label">Tên phim</label>
+                                    <input asp-for="Title" class="form-control movie-input" required />
+                                    <span asp-validation-for="Title" class="text-danger"></span>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <label asp-for="ReleaseDate" class="form-label">Khởi chiếu</label>
+                                    <input asp-for="ReleaseDate" type="date" class="form-control movie-input" required />
+                                    <span asp-validation-for="ReleaseDate" class="text-danger"></span>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <label asp-for="Duration" class="form-label">Thời lượng (phút)</label>
+                                    <input asp-for="Duration" type="number" min="1" class="form-control movie-input" required />
+                                    <span asp-validation-for="Duration" class="text-danger"></span>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <label asp-for="Age" class="form-label">Độ tuổi</label>
+                                    <input asp-for="Age" type="number" min="0" class="form-control movie-input" required />
+                                    <span asp-validation-for="Age" class="text-danger"></span>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <label asp-for="StatusId" class="form-label">Trạng thái</label>
+                                    <select asp-for="StatusId" asp-items="ViewBag.StatusId" class="form-select movie-select" required></select>
+                                    <span asp-validation-for="StatusId" class="text-danger"></span>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <label asp-for="Rating" class="form-label">Điểm IMDb /10</label>
+                                    <input asp-for="Rating" type="number" step="0.1" min="0" max="10" class="form-control movie-input" required />
+                                    <span asp-validation-for="Rating" class="text-danger"></span>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <label asp-for="TrailerLink" class="form-label">Trailer (YouTube)</label>
+                                    <input asp-for="TrailerLink" class="form-control movie-input" required />
+                                    <span asp-validation-for="TrailerLink" class="text-danger"></span>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <label asp-for="Language" class="form-label">Ngôn ngữ</label>
+                                    <input asp-for="Language" class="form-control movie-input" required />
+                                    <span asp-validation-for="Language" class="text-danger"></span>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <label asp-for="Country" class="form-label">Quốc gia</label>
+                                    <input asp-for="Country" class="form-control movie-input" required />
+                                    <span asp-validation-for="Country" class="text-danger"></span>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <label asp-for="AudioOption" class="form-label">Âm thanh</label>
+                                    <input asp-for="AudioOption" class="form-control movie-input" required />
+                                    <span asp-validation-for="AudioOption" class="text-danger"></span>
+                                </div>
+
+                                <div class="col-12">
+                                    <label asp-for="Summary" class="form-label">Mô tả ngắn</label>
+                                    <textarea asp-for="Summary" rows="2" class="form-control movie-input" required></textarea>
+                                    <span asp-validation-for="Summary" class="text-danger"></span>
+                                </div>
+
+                                <div class="col-12">
+                                    <label asp-for="DetailDescription" class="form-label">Nội dung</label>
+                                    <textarea asp-for="DetailDescription" rows="5" class="form-control movie-input" required></textarea>
+                                    <span asp-validation-for="DetailDescription" class="text-danger"></span>
+                                </div>
+                            </div>
+
+                            <hr class="create-divider" />
+
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div class="movie-section-title mb-0">Thể loại</div>
+                                <a asp-controller="Genres" asp-action="Index" class="btn btn-sm btn-outline-light-rounded btn-sweep px-3">
+                                    <i class="fa-solid fa-layer-group me-1"></i> Quản lý thể loại
+                                </a>
+                            </div>
+
+                            <label class="form-label mt-2">Chọn thể loại</label>
+                            <select id="genresSelect" name="selectedGenres" class="form-select movie-input" multiple="multiple" required>
+                                @foreach (var g in genres)
+                                {
+                                    <option value="@g.GenresId">@g.Name</option>
+                                }
+                            </select>
+                            <div class="text-danger mt-1 d-none" id="genresRequiredMsg">Vui lòng chọn ít nhất 1 thể loại.</div>
+
+                            <hr class="create-divider" />
+
+                            <div class="movie-section-title">Người tham gia</div>
+
+                            <label class="form-label">Đạo diễn</label>
+                            <select id="directorsSelect" name="selectedDirectors" class="form-select movie-input" multiple="multiple" required>
+                                @foreach (var p in participants)
+                                {
+                                    var name = (p.NickName ?? p.BirthName) ?? p.ParticipantsId;
+                                    <option value="@p.ParticipantsId">@name</option>
+                                }
+                            </select>
+                            <div class="text-danger mt-1 d-none" id="directorsRequiredMsg">Vui lòng chọn ít nhất 1 đạo diễn.</div>
+
+                            <small class="form-label d-block mt-3">Thêm đạo diễn mới (cách nhau bằng dấu phẩy):</small>
+                            <input type="text" name="newDirectors" class="form-control movie-input"
+                                   placeholder="Ví dụ: Christopher Nolan, Denis Villeneuve" />
+
+                            <div class="mt-4">
+                                <label class="form-label">Diễn viên</label>
+                                <select id="actorsSelect" name="selectedActors" class="form-select movie-input" multiple="multiple" required>
+                                    @foreach (var p in participants)
+                                    {
+                                        var name = (p.NickName ?? p.BirthName) ?? p.ParticipantsId;
+                                        <option value="@p.ParticipantsId">@name</option>
+                                    }
+                                </select>
+                                <div class="text-danger mt-1 d-none" id="actorsRequiredMsg">Vui lòng chọn ít nhất 1 diễn viên.</div>
+
+                                <small class="form-label d-block mt-3">Thêm diễn viên mới (cách nhau bằng dấu phẩy):</small>
+                                <input type="text" name="newActors" class="form-control movie-input"
+                                       placeholder="Ví dụ: Tom Cruise, Emily Blunt" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- RIGHT: dùng y hệt CREATE (media-card đã được CSS CREATE style như DETAILS) -->
+                    <div class="col-lg-4 movies-crud-col movie-media-sticky">
+                        <div class="media-card">
+                            <div class="media-label">Poster</div>
+                            <img id="posterPreview"
+                                 class="poster-img"
+                                 src="@(!string.IsNullOrEmpty(Model.PosterImage) ? Model.PosterImage : "/images/no-poster.png")"
+                                 alt="Poster" />
+                            <input type="file" name="posterFile" id="posterFile" accept="image/*"
+                                   class="form-control movie-input file-input" />
+                        </div>
+
+                        <div class="media-card">
+                            <div class="media-label">Banner</div>
+                            <img id="bannerPreview"
+                                 class="banner-img"
+                                 src="@(!string.IsNullOrEmpty(Model.BannerImage) ? Model.BannerImage : "/images/no-poster.png")"
+                                 alt="Banner" />
+                            <input type="file" name="bannerFile" id="bannerFile" accept="image/*"
+                                   class="form-control movie-input file-input" />
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+    <script>
+        function bindImagePreview(fileInputId, imgId) {
+            const input = document.getElementById(fileInputId);
+            const img = document.getElementById(imgId);
+            if (!input || !img) return;
+
+            input.addEventListener('change', function () {
+                const file = this.files && this.files[0];
+                if (file) img.src = URL.createObjectURL(file);
+            });
+        }
+
+        function toggleMsg(id, show) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.classList.toggle('d-none', !show);
+        }
+
+        // =========================
+        // CHỈ CHO NHẬP: chữ + khoảng trắng + dấu phẩy
+        // =========================
+        function sanitizeCommaNames(raw) {
+            if (raw == null) return "";
+
+            let v = raw.replace(/[^\p{L}\p{M}\s,]/gu, "");
+            v = v.replace(/\s*,\s*/g, ", ");
+            v = v.replace(/,{2,}/g, ",");
+            v = v.replace(/\s{2,}/g, " ");
+            v = v.replace(/^\s*,+\s*/g, "");
+
+            return v;
+        }
+
+        function isValidCommaNames(v) {
+            const s = (v || "").trim();
+            if (s.length === 0) return true;
+            if (/,(\s*)$/.test(s)) return false;
+
+            const parts = s.split(",").map(x => x.trim()).filter(x => x.length > 0);
+            if (parts.length === 0) return false;
+
+            for (const p of parts) {
+                if (!/\p{L}/u.test(p)) return false;
+            }
+            return true;
+        }
+
+        function bindCommaNameInput(selector) {
+            const el = document.querySelector(selector);
+            if (!el) return;
+
+            el.addEventListener("input", function () {
+                const cleaned = sanitizeCommaNames(this.value);
+                if (this.value !== cleaned) this.value = cleaned;
+            });
+
+            el.addEventListener("paste", function () {
+                setTimeout(() => {
+                    const cleaned = sanitizeCommaNames(el.value);
+                    if (el.value !== cleaned) el.value = cleaned;
+                }, 0);
+            });
+        }
+
+        $(document).ready(function () {
+            function initMulti(selector, placeholder) {
+                $(selector).select2({
+                    placeholder: placeholder,
+                    width: '100%',
+                    closeOnSelect: false
+                });
+            }
+
+            initMulti('#genresSelect', 'Chọn thể loại...');
+            initMulti('#directorsSelect', 'Chọn đạo diễn...');
+            initMulti('#actorsSelect', 'Chọn diễn viên...');
+
+            var initialGenres = '@string.Join(",", currentGenres)';
+            var initialDirectors = '@string.Join(",", selectedDir)';
+            var initialActors = '@string.Join(",", selectedAct)';
+
+            if (initialGenres) $('#genresSelect').val(initialGenres.split(',')).trigger('change');
+            if (initialDirectors) $('#directorsSelect').val(initialDirectors.split(',')).trigger('change');
+            if (initialActors) $('#actorsSelect').val(initialActors.split(',')).trigger('change');
+
+            bindImagePreview('posterFile', 'posterPreview');
+            bindImagePreview('bannerFile', 'bannerPreview');
+
+            // áp dụng cho 2 ô thêm mới (EDIT)
+            bindCommaNameInput('input[name="newDirectors"]');
+            bindCommaNameInput('input[name="newActors"]');
+
+            // --- SUPPRESS default unobtrusive/server validation messages FOR THIS FORM ONLY ---
+            var $form = $('#movieEditForm');
+
+            // clear any server-rendered messages in this form
+            $form.find('.field-validation-error, .field-validation-valid, .validation-summary-errors, .validation-summary-valid').text('');
+
+            // get or init validator for this form and suppress default placements
+            var validator = $form.data('validator') || $form.validate();
+            if (validator) {
+                validator.settings.errorPlacement = function () { /* no-op - prevent default message insertion */ };
+                validator.settings.showErrors = function (errorMap, errorList) {
+                    // keep internal state but do not display default messages
+                    this.errorList = errorList || [];
+                    this.errorMap = errorMap || {};
+                };
+            }
+
+            // helper to show custom message inside the form for 3s
+            function showFormMessage(msg) {
+                var $msg = $('#customValidationMsg');
+                $msg.text(msg).removeClass('d-none');
+                clearTimeout($form.data('validationTimeout'));
+                var t = setTimeout(function () { $msg.text(''); $msg.addClass('d-none'); }, 3000);
+                $form.data('validationTimeout', t);
+            }
+
+            // validate select2 bắt buộc + validate 2 ô thêm mới
+            $form.on('submit', function (e) {
+                // 1) Let unobtrusive validate run (but it won't display default messages due to showErrors override)
+                var formValid = $form.valid();
+
+                if (!formValid) {
+                    e.preventDefault();
+
+                    // examine validator.errorList to decide message type
+                    var errorList = (validator && validator.errorList) || [];
+                    var hasMissing = false;
+                    for (var i = 0; i < errorList.length; i++) {
+                        var el = errorList[i].element;
+                        try {
+                            if (el && el.validity && el.validity.valueMissing) { hasMissing = true; break; }
+                        } catch (ex) { }
+                    }
+
+                    showFormMessage(hasMissing ? 'Vui lòng điền đủ thông tin' : 'Thông tin không hợp lệ');
+                    return;
+                }
+
+                const genresOk = ($('#genresSelect').val() || []).length > 0;
+                const directorsOk = ($('#directorsSelect').val() || []).length > 0;
+                const actorsOk = ($('#actorsSelect').val() || []).length > 0;
+
+                // 4) Validate 2 ô thêm mới: chỉ chữ + space + dấu phẩy
+                const nd = document.querySelector('input[name="newDirectors"]')?.value || "";
+                const na = document.querySelector('input[name="newActors"]')?.value || "";
+
+                const newDirectorsOk = isValidCommaNames(nd);
+                const newActorsOk = isValidCommaNames(na);
+
+                if (!genresOk || !directorsOk || !actorsOk) {
+                    e.preventDefault();
+                    showFormMessage('Vui lòng điền đủ thông tin');
+                    toggleMsg('genresRequiredMsg', !genresOk);
+                    toggleMsg('directorsRequiredMsg', !directorsOk);
+                    toggleMsg('actorsRequiredMsg', !actorsOk);
+                    return;
+                }
+
+                // If new names invalid -> show "Thông tin không hợp lệ"
+                if (!newDirectorsOk || !newActorsOk) {
+                    e.preventDefault();
+                    showFormMessage('Thông tin không hợp lệ');
+                    return;
+                }
+
+                // otherwise allow submit to proceed (do not change original flow)
+            });
+
+            $('#genresSelect').on('change', () => toggleMsg('genresRequiredMsg', ((($('#genresSelect').val() || []).length === 0))));
+            $('#directorsSelect').on('change', () => toggleMsg('directorsRequiredMsg', ((($('#directorsSelect').val() || []).length === 0))));
+            $('#actorsSelect').on('change', () => toggleMsg('actorsRequiredMsg', ((($('#actorsSelect').val() || []).length === 0))));
+        });
+    </script>
+}
+
